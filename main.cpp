@@ -301,10 +301,7 @@ int main() {
             }
         }
 
-        /*
-            STILL NEED TO DOUBLE CHECK ALIGNMENT TO MAKE SURE IT IS DOING IT CORRECTLY
-            ALSO THROWS EXCEPTION FOR OUT OF BOUNDS ACCESS ON sequenceC1/c2.txt
-        */
+        
         std::cout << "Aligned Sequence 1: " << alignedSeq1 << std::endl;
         std::cout << "Aligned Sequence 2: " << alignedSeq2 << std::endl;
         std::cout << "Score: " << maxScore << std::endl;
