@@ -55,6 +55,7 @@ int main() {
         std::cout << std::endl << "Global Alignment selected." << std::endl;
         std::cout << "Sequence 1: " << sequence1 << std::endl;
         std::cout << "Sequence 2: " << sequence2 << std::endl;
+
         //Create character to index mapping for substitution matrix
         std::map<char, int> substitutionMatrixChars{
             {'A', 0},  {'R', 1},  {'N', 2},  {'D', 3},
@@ -88,15 +89,20 @@ int main() {
 
                 //The purpose of obtaining these indexes is to map the characters to their corresponding positions in the substitution matrix.
                 //These indexes are used to find the corresponding position in the substitution matrix for a match/mismatch score.
+                //Use char1/2 from above, and convert it to an index in the matrix using the map above
                 int index1 = substitutionMatrixChars[char1];
                 int index2 = substitutionMatrixChars[char2];
 
+                //Calculate match score - opt matrix diaganal score + match score 
                 int match = optMatrix[i - 1][j - 1] + substitutionMatrix[index1][index2];
-                
+
+                //Calculate mismatch delete operation score - left opt matrix + gap 
                 int deleteOp = optMatrix[i - 1][j] + gapPenalty;
               
+                //Calculate mismatch insert operation score - top opt matrix + gap 
                 int insertOp = optMatrix[i][j - 1] + gapPenalty;
                 
+                //Find max of the 3 scores, set that box to max value
                 optMatrix[i][j] = std::max({match, deleteOp, insertOp});
             }
         }
@@ -112,52 +118,60 @@ int main() {
             std::cout << std::endl;
         }
 
-        //Backtrack to get aligned sequences
+        
         std::string alignedSeq1;
         std::string alignedSeq2;
         size_t i = sequence1.length(); //start in bottom right corner for backtracking
         size_t j = sequence2.length(); //start in bottom right corner for backtracking
         
 
-        
+        //Backtrack to top row or left column toget aligned sequences
         while (i > 0 && j > 0) 
         {
+            //Gets current characters from both sequences
             char char1 = sequence1[i - 1];
             char char2 = sequence2[j - 1];
+
+            //Maps characters to index in sub matrix
             int index1 = substitutionMatrixChars[char1];
             int index2 = substitutionMatrixChars[char2];
+            
+            //Calculate possible scores for comming to current cell
+            int scoreDiag = optMatrix[i - 1][j - 1] + substitutionMatrix[index1][index2]; //diagonal(match/mismatch)
+            int scoreUp   = optMatrix[i - 1][j] + gapPenalty;                             //up(deletion in seq2)
+            int scoreLeft = optMatrix[i][j - 1] + gapPenalty;                             //left(insert in seq1)
 
-            int scoreDiag = optMatrix[i - 1][j - 1] + substitutionMatrix[index1][index2];
-            int scoreUp   = optMatrix[i - 1][j] + gapPenalty;
-            int scoreLeft = optMatrix[i][j - 1] + gapPenalty;
-
+            //Find which move is optimal
             if (optMatrix[i][j] == scoreDiag) 
             {
+                //Diagonal move, align char1 w/ char2
                 alignedSeq1 = char1 + alignedSeq1;
                 alignedSeq2 = char2 + alignedSeq2;
+                //Move diagonal (up and left)
                 i--;
                 j--;
             } 
             else if (optMatrix[i][j] == scoreUp) 
             {
+                //Move up, char1 aligned w gap in seq2
                 alignedSeq1 = char1 + alignedSeq1;
                 alignedSeq2 = '-' + alignedSeq2;
+                //Moves up
                 i--;
             } 
             else 
             {
+                //Left move, char2 aligned w/ gap in seq1
                 alignedSeq1 = '-' + alignedSeq1;
                 alignedSeq2 = char2 + alignedSeq2;
+                //Move left
                 j--;
             }
         }
-
-        /*
-            STILL NEED TO DOUBLE CHECK ALIGNMENT TO MAKE SURE IT IS DOING IT CORRECTLY
-            ALSO THROWS EXCEPTION FOR OUT OF BOUNDS ACCESS ON sequenceC1/c2.txt
-        */
+        //Print out fully aligned sequence and alignment score
         std::cout << "Aligned Sequence 1: " << alignedSeq1 << std::endl;
         std::cout << "Aligned Sequence 2: " << alignedSeq2 << std::endl;
+        //score given by bottom right box of matrix
         std::cout << "Score: " << optMatrix[sequence1.length()][sequence2.length()] << std::endl;
 
 
@@ -385,14 +399,12 @@ int main() {
             std::cout << std::endl;
         }
 
-        //Backtrack to get aligned sequences
+        
         std::string alignedSeq1;
         std::string alignedSeq2;
         size_t i = indexI; //start at max score in OPT matrix for backtracking
         size_t j = indexJ; //start at max score in OPT matrix for backtracking
-        
-
-        
+        //Backtrack to get aligned sequences
         while (i > 0 || j > 0) 
         {
             char char1 = sequence1[i - 1];
@@ -435,11 +447,6 @@ int main() {
                 alignedSeq2 = sequence2[j - 1] + alignedSeq2;
                 j--;
             }
-
-            /*
-                STILL NEED TO DOUBLE CHECK ALIGNMENT TO MAKE SURE IT IS DOING IT CORRECTLY
-                ALSO THROWS EXCEPTION FOR OUT OF BOUNDS ACCESS ON sequenceC1/c2.txt
-            */
         }
         if (alignedSeq1 == ""|| alignedSeq2 == "") 
         {
